@@ -10,11 +10,12 @@ body.at-site{--gold:#20b068;--gold-deep:#157444;--gold-dark:#157444}
 /* keep the NestIn site navigation in its own gold */
 body.at-site .navbar{--gold:#E8B84B;--gold-deep:#C9A84C;--gold-dark:#a8882e}
 /* page 2 uses candeur-kukatpally/style.css (white text on gold buttons, so use the darker green) */
-body.at-ck{--gold:#157444;--gold-light:#20b068}
+body.at-ck{--gold:#157444;--gold-light:#20b068;--dark:#0b2a22;--dark2:#12382d;--light:#f2f8f4}
 
 /* ---------- hero: still image + video loop + dark-green overlay ---------- */
 .arbora-theme .bp-hero,
-.arbora-theme .hero{
+.arbora-theme .hero,
+.arbora-theme .lp-hero{
   position:relative;overflow:hidden;isolation:isolate;color:#fff;
   background:#0a2620 url('/lp/candeur-arbora-township/candeur-hero-1-desktop.webp') 62% center/cover no-repeat;
 }
@@ -33,7 +34,7 @@ body.at-ck{--gold:#157444;--gold-light:#20b068}
   opacity:0;transition:opacity .9s ease-in-out;pointer-events:none;
 }
 .arbora-theme .hero-video.is-playing{opacity:1}
-.arbora-theme .hero h1,.arbora-theme .bp-hero h1,
+.arbora-theme .hero h1,.arbora-theme .bp-hero h1,.arbora-theme .lp-hero h1,.arbora-theme .lp-sub,
 .arbora-theme .hero-sub,.arbora-theme .bp-hero p.sub{text-shadow:0 2px 14px rgba(0,0,0,.55)}
 .arbora-theme .ar-impr{
   position:absolute;left:14px;bottom:10px;z-index:3;font-size:.68rem;letter-spacing:.04em;
@@ -43,10 +44,11 @@ body.at-ck{--gold:#157444;--gold-light:#20b068}
 
 @media(max-width:899px){
   .arbora-theme .bp-hero::before,
+  .arbora-theme .lp-hero::before,
   .arbora-theme .hero-overlay{background:linear-gradient(180deg,rgba(6,24,19,.80) 0%,rgba(6,24,19,.66) 55%,rgba(6,24,19,.84) 100%)}
 }
 @media(max-width:767px){
-  .arbora-theme .bp-hero,.arbora-theme .hero{background-image:url('/lp/candeur-arbora-township/candeur-hero-1-mobile.webp');background-position:72% center}
+  .arbora-theme .bp-hero,.arbora-theme .hero,.arbora-theme .lp-hero{background-image:url('/lp/candeur-arbora-township/candeur-hero-1-mobile.webp');background-position:72% center}
   .arbora-theme .hero-video{object-position:50% center}
   .arbora-theme .ar-hero-logo{height:46px}
 }
@@ -67,3 +69,13 @@ body.at-ck .logo img{display:block;height:40px;width:auto}
 body.at-ck .btn-primary:hover,body.at-ck .btn-nav:hover{background:#0f5a35}
 body.at-ck .pre-launch-badge{background:linear-gradient(135deg,#20b068,#157444)}
 body.at-ck .hero-tag{color:#5fd394}
+
+/* ---------- inner pages of /candeur-kukatpally/ (short banner, so show a horizontal slice of the image) ---------- */
+body.at-ck .lp-hero{background-position:62% 40%;border-bottom:1px solid rgba(32,176,104,.3)}
+body.at-ck .lp-hero .hero-video{object-position:62% 40%}
+body.at-ck .lp-hero .section-tag{color:#5fd394}
+body.at-ck .lp-hero .breadcrumb,body.at-ck .lp-hero .breadcrumb a{color:rgba(255,255,255,.85)}
+
+body.at-site form.lead-form button[type=submit]{background:#20b068;color:#0b2a22}
+body.at-site form.lead-form button[type=submit]:hover{background:#157444;color:#fff}
+body.at-ck .highlight-box{border-color:rgba(32,176,104,.35);border-left-color:#157444}
