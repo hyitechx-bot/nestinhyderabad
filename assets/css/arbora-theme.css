@@ -1,0 +1,69 @@
+/* Candeur Arbora look for the two project pages:
+     /candeur-arbora-kukatpally/   (body.arbora-theme.at-site)
+     /candeur-kukatpally/          (body.arbora-theme.at-ck)
+   Loaded ONLY by those pages, after their own styles. Nothing else on the site uses this file.
+   Brand green sampled from the Arbora logo: #20b068. */
+
+/* ---------- colour variables ---------- */
+/* page 1 uses assets/css/style.css variables (--gold etc.) */
+body.at-site{--gold:#20b068;--gold-deep:#157444;--gold-dark:#157444}
+/* keep the NestIn site navigation in its own gold */
+body.at-site .navbar{--gold:#E8B84B;--gold-deep:#C9A84C;--gold-dark:#a8882e}
+/* page 2 uses candeur-kukatpally/style.css (white text on gold buttons, so use the darker green) */
+body.at-ck{--gold:#157444;--gold-light:#20b068}
+
+/* ---------- hero: still image + video loop + dark-green overlay ---------- */
+.arbora-theme .bp-hero,
+.arbora-theme .hero{
+  position:relative;overflow:hidden;isolation:isolate;color:#fff;
+  background:#0a2620 url('/lp/candeur-arbora-township/candeur-hero-1-desktop.webp') 62% center/cover no-repeat;
+}
+.arbora-theme .hero::before{content:none}
+.arbora-theme .bp-hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,rgba(6,24,19,.86) 0%,rgba(6,24,19,.58) 52%,rgba(6,24,19,.16) 100%),linear-gradient(0deg,rgba(6,24,19,.55) 0%,transparent 30%);
+}
+.arbora-theme .hero-overlay{
+  z-index:-1;
+  background:linear-gradient(90deg,rgba(6,24,19,.86) 0%,rgba(6,24,19,.58) 52%,rgba(6,24,19,.16) 100%),linear-gradient(0deg,rgba(6,24,19,.55) 0%,transparent 30%);
+}
+.arbora-theme .hero-video{
+  position:absolute;inset:0;z-index:-2;width:100%;height:100%;
+  object-fit:cover;object-position:62% center;
+  opacity:0;transition:opacity .9s ease-in-out;pointer-events:none;
+}
+.arbora-theme .hero-video.is-playing{opacity:1}
+.arbora-theme .hero h1,.arbora-theme .bp-hero h1,
+.arbora-theme .hero-sub,.arbora-theme .bp-hero p.sub{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.arbora-theme .ar-impr{
+  position:absolute;left:14px;bottom:10px;z-index:3;font-size:.68rem;letter-spacing:.04em;
+  color:rgba(255,255,255,.8);background:rgba(0,0,0,.35);padding:3px 9px;border-radius:99px;
+}
+.arbora-theme .ar-hero-logo{display:block;height:54px;width:auto;margin:4px 0 14px}
+
+@media(max-width:899px){
+  .arbora-theme .bp-hero::before,
+  .arbora-theme .hero-overlay{background:linear-gradient(180deg,rgba(6,24,19,.80) 0%,rgba(6,24,19,.66) 55%,rgba(6,24,19,.84) 100%)}
+}
+@media(max-width:767px){
+  .arbora-theme .bp-hero,.arbora-theme .hero{background-image:url('/lp/candeur-arbora-township/candeur-hero-1-mobile.webp');background-position:72% center}
+  .arbora-theme .hero-video{object-position:50% center}
+  .arbora-theme .ar-hero-logo{height:46px}
+}
+@media (prefers-reduced-motion:reduce){.arbora-theme .hero-video{display:none}}
+
+/* ---------- page 1 (assets/css/style.css) : green accents in the hero and forms ---------- */
+body.at-site .ar-badge{display:inline-block;background:#20b068;color:#0b2a22;padding:5px 14px;border-radius:30px;font-size:.76rem;font-weight:700}
+body.at-site .bp-hero .breadcrumb a{color:#5fd394}
+body.at-site .hero-form{border-top:4px solid #20b068}
+body.at-site .hero-form button{background:#20b068;color:#0b2a22}
+body.at-site .hero-form input:focus,body.at-site .hero-form select:focus{outline:2px solid #20b068;border-color:#20b068}
+body.at-site .section-tag{background:rgba(32,176,104,.1);border-color:rgba(32,176,104,.3)}
+body.at-site .btn-gold:hover{background:#157444;color:#fff}
+
+/* ---------- page 2 (candeur-kukatpally/style.css) ---------- */
+body.at-ck .header{background:rgba(11,42,34,.94);border-bottom-color:rgba(32,176,104,.28)}
+body.at-ck .logo img{display:block;height:40px;width:auto}
+body.at-ck .btn-primary:hover,body.at-ck .btn-nav:hover{background:#0f5a35}
+body.at-ck .pre-launch-badge{background:linear-gradient(135deg,#20b068,#157444)}
+body.at-ck .hero-tag{color:#5fd394}

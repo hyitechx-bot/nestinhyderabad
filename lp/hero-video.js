@@ -5,7 +5,7 @@
   'use strict';
   var v = document.querySelector('.js-hero-video');
   if (!v) return;
-  var hero = v.closest('.hero');
+  var hero = v.closest('.hero, .bp-hero');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var c = navigator.connection || {};
   var slow = c.saveData || /(^|-)2g$/.test(c.effectiveType || '');
