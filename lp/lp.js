@@ -101,6 +101,8 @@
         ev('generate_lead', { project: PROJECT, lead_source: SOURCE, config: payload.config || 'unspecified' });
         form.reset();
         btn.textContent = 'Submitted';
+        try { localStorage.setItem('lp_lead_sent', String(Date.now())); } catch (e) {}
+        if (dlg && form.closest('dialog')) setTimeout(function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }, 4500);
         show(msg, 'Thank you, ' + name.replace(/[<>&"]/g, '') + '. Our team will call you shortly. Want details right now? <a href="' + WA_URL + '" target="_blank" rel="noopener">Chat on WhatsApp</a>.', false);
         setTimeout(function () { btn.disabled = false; btn.textContent = label; }, 4000);
       }).catch(function () {
@@ -110,6 +112,54 @@
     });
   });
 
+  /* Automatic enquiry popup.
+     Opens once per visit after a short delay, at 50% scroll, or when a desktop visitor moves to leave.
+     Skipped when: the visitor already sent an enquiry (7 days), it was already shown this visit,
+     the URL has ?popup=0, or the page sets data-popup="off".
+     Optional: data-popup-delay="12000" (milliseconds) on <body>. */
+  (function () {
+    if (!dlg || body.getAttribute('data-popup') === 'off' || qs.get('popup') === '0') return;
+    try {
+      var sent = parseInt(localStorage.getItem('lp_lead_sent') || '0', 10);
+      if (sent && Date.now() - sent < 7 * 24 * 3600 * 1000) return;
+      if (sessionStorage.getItem('lp_popup_shown')) return;
+    } catch (e) { /* storage blocked: still show once per page load */ }
+
+    var done = false, tries = 0;
+    var delay = parseInt(body.getAttribute('data-popup-delay') || '12000', 10);
+
+    function typing() {
+      var a = document.activeElement;
+      return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type !== 'hidden' && !a.closest('dialog');
+    }
+    function open(reason) {
+      if (done) return;
+      if (dlg.open || document.hidden || typing()) {      /* do not interrupt; try again shortly */
+        if (++tries <= 6) setTimeout(function () { open(reason); }, 4000);
+        return;
+      }
+      done = true;
+      try { sessionStorage.setItem('lp_popup_shown', '1'); } catch (e) {}
+      var h = dlg.querySelector('[data-title]'), i = dlg.querySelector('input[name=interest]');
+      if (h) h.textContent = 'Get the Price Sheet & Site Visit';
+      if (i) i.value = 'Auto Popup (' + reason + ')';
+      ev('popup_shown', { project: PROJECT, trigger: reason });
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    }
+
+    setTimeout(function () { open('timer'); }, delay);
+    window.addEventListener('scroll', function onScroll() {
+      var h = document.documentElement;
+      if (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) >= 0.5) { window.removeEventListener('scroll', onScroll); open('scroll'); }
+    }, { passive: true });
+    if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      setTimeout(function () {
+        document.addEventListener('mouseout', function onOut(e) {
+          if (!e.relatedTarget && e.clientY <= 0) { document.removeEventListener('mouseout', onOut); open('exit'); }
+        });
+      }, 5000);
+    }
+  })();
   /* Call / WhatsApp click tracking */
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a') : null;
