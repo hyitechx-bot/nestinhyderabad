@@ -101,7 +101,6 @@
         ev('generate_lead', { project: PROJECT, lead_source: SOURCE, config: payload.config || 'unspecified' });
         form.reset();
         btn.textContent = 'Submitted';
-        try { localStorage.setItem('lp_lead_sent', String(Date.now())); } catch (e) {}
         if (dlg && form.closest('dialog')) setTimeout(function () { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }, 4500);
         show(msg, 'Thank you, ' + name.replace(/[<>&"]/g, '') + '. Our team will call you shortly. Want details right now? <a href="' + WA_URL + '" target="_blank" rel="noopener">Chat on WhatsApp</a>.', false);
         setTimeout(function () { btn.disabled = false; btn.textContent = label; }, 4000);
@@ -113,20 +112,15 @@
   });
 
   /* Automatic enquiry popup.
-     Opens once per visit, 15 seconds after the page loads.
-     Skipped when: the visitor already sent an enquiry (7 days), it was already shown this visit,
-     the URL has ?popup=0, or the page sets data-popup="off".
-     Optional: data-popup-delay="15000" (milliseconds) on <body>. */
+     Opens 10 seconds after the page loads, on every visit for every visitor.
+     Skipped only when the URL has ?popup=0 or the page sets data-popup="off".
+     Optional: data-popup-delay="10000" (milliseconds) on <body>. */
   (function () {
     if (!dlg || body.getAttribute('data-popup') === 'off' || qs.get('popup') === '0') return;
-    try {
-      var sent = parseInt(localStorage.getItem('lp_lead_sent') || '0', 10);
-      if (sent && Date.now() - sent < 7 * 24 * 3600 * 1000) return;
-      if (sessionStorage.getItem('lp_popup_shown')) return;
-    } catch (e) { /* storage blocked: still show once per page load */ }
+
 
     var done = false, tries = 0;
-    var delay = parseInt(body.getAttribute('data-popup-delay') || '15000', 10);
+    var delay = parseInt(body.getAttribute('data-popup-delay') || '10000', 10);
 
     function typing() {
       var a = document.activeElement;
@@ -135,11 +129,10 @@
     function open(reason) {
       if (done) return;
       if (dlg.open || document.hidden || typing()) {      /* do not interrupt; try again shortly */
-        if (++tries <= 6) setTimeout(function () { open(reason); }, 4000);
+        if (++tries <= 4) setTimeout(function () { open(reason); }, 1500);
         return;
       }
       done = true;
-      try { sessionStorage.setItem('lp_popup_shown', '1'); } catch (e) {}
       var h = dlg.querySelector('[data-title]'), i = dlg.querySelector('input[name=interest]');
       if (h) h.textContent = 'Get the Price Sheet & Site Visit';
       if (i) i.value = 'Auto Popup (' + reason + ')';

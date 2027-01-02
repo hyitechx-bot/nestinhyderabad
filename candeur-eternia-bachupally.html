@@ -479,11 +479,13 @@ document.getElementById('projectEnquiryForm').addEventListener('submit', functio
   var msg = 'Hi, I am ' + name + ' (Mobile: ' + phone + ').\nI am interested in Candeur Eternia Bachupally';
   if (config) msg += ' - ' + config;
   msg += '.\nPlease share the price sheet and floor plans.';
+  if (window.nihSaveLead) window.nihSaveLead({ name: name, phone: phone, config: config, project: 'Candeur Eternia', source: 'Eternia page enquiry form' });
   if (typeof window.gtag === 'function') { window.gtag('event', 'conversion', { send_to: 'AW-18573329414/88SUCLrtm7gdEIaIuphF' }); }
     window.open('https://wa.me/919391954743?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 });
 </script>
 <script src="assets/js/ai-chat.js"></script>
+<script src="/assets/js/enquiry-popup.js" defer data-enquiry-popup data-project="Candeur Eternia" data-configs="2 BHK|2.5 BHK|3 BHK" data-accent="#E8B84B" data-accent-text="#111" data-ink="#1a1a1a" data-wa="Hi, I'm interested in Candeur Eternia, Bachupally. Please share price and details."></script>
 </body>
 </html>
 

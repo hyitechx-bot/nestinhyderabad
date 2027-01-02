@@ -151,10 +151,12 @@ function sendJainWA(nameId, phoneId, docType) {
   var phone = document.getElementById(phoneId).value.trim();
   if (!phone) { alert('Please enter your mobile number.'); return; }
   var msg = 'Hi' + (name ? ', I am ' + name : '') + '. Please send me the Jains Central Park East ' + docType + (phone ? '. My mobile: ' + phone : '') + '.';
+  if (window.nihSaveLead) window.nihSaveLead({ name: name, phone: phone, project: 'Jains Central Park East', interest: docType, source: 'Brochure request', conversion: true });
   window.open('https://wa.me/919391954743?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 }
 </script>
 <script src="assets/js/ai-chat.js"></script>
+<script src="/assets/js/enquiry-popup.js" defer data-enquiry-popup data-project="Jains Central Park East" data-accent="#E8B84B" data-accent-text="#111" data-ink="#1a1a1a" data-wa="Hi, I'm interested in Jains Central Park East, Uppal. Please share price and details."></script>
 </body>
 </html>
 

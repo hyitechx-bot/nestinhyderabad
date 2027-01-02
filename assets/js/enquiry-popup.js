@@ -6,21 +6,23 @@
            data-project="Candeur Eternia" data-configs="2 BHK|2.5 BHK|3 BHK"
            data-accent="#C9A84C" data-ink="#1a1a1a" data-wa="Hi, I'm interested in ..."></script>
 
-   Optional attributes: data-delay="15000" (ms), data-mobile="off" (no popup on phones), data-accent-text="#fff".
-   Opens once per visit, 15 seconds after the page has loaded.
-   Skipped if: an enquiry was sent in the last 7 days, it was already shown this visit,
-   the URL has ?popup=0, or the visitor is typing in a form field. */
+   Optional attributes: data-configs-label="Project interested in", data-delay="10000" (ms), data-mobile="off" (no popup on phones), data-accent-text="#fff".
+   Opens 10 seconds after the page has loaded, on every visit for every visitor.
+   Skipped only if the URL has ?popup=0 (handy for testing) or the visitor is typing in a field. */
 (function () {
   'use strict';
   var s = document.querySelector('script[data-enquiry-popup]');
   if (!s) return;
+  if (window.__nihPopupInit || document.getElementById('exitPopup') || document.getElementById('enqDialog')) return;
+  window.__nihPopupInit = true;
 
   var PROJECT = s.getAttribute('data-project') || 'Candeur';
+  var LABEL = s.getAttribute('data-configs-label') || 'Interested in';
   var CONFIGS = (s.getAttribute('data-configs') || '').split('|').filter(Boolean);
   var ACCENT = s.getAttribute('data-accent') || '#20b068';
   var ACCENT_TEXT = s.getAttribute('data-accent-text') || '#111';
   var INK = s.getAttribute('data-ink') || '#0b2a22';
-  var DELAY = parseInt(s.getAttribute('data-delay') || '15000', 10);
+  var DELAY = parseInt(s.getAttribute('data-delay') || '10000', 10);
   var WA = 'https://wa.me/919391954743?text=' + encodeURIComponent(s.getAttribute('data-wa') || ('Hi, I\'m interested in ' + PROJECT + '. Please share price and details.'));
   var FORM_URL = 'https://formspree.io/f/mjgpzezo';
   var CONVERSION = 'AW-18573329414/88SUCLrtm7gdEIaIuphF';
@@ -29,11 +31,7 @@
   var qs = new URLSearchParams(window.location.search);
   if (qs.get('popup') === '0') return;
   if (s.getAttribute('data-mobile') === 'off' && window.matchMedia('(max-width: 767px)').matches) return;
-  try {
-    var sent = parseInt(localStorage.getItem('lp_lead_sent') || '0', 10);
-    if (sent && Date.now() - sent < 7 * 24 * 3600 * 1000) return;
-    if (sessionStorage.getItem('lp_popup_shown')) return;
-  } catch (e) { /* storage blocked: show once per page load */ }
+
 
   function ev(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); }
 
@@ -66,7 +64,7 @@
     '#autoEnq .ae-msg.ae-err{background:#fdecea;color:#a1231a}' +
     '#autoEnq .ae-msg a{font-weight:700;color:inherit}';
 
-  var opts = '<option value="">Select configuration</option>' + CONFIGS.map(function (c) { return '<option>' + c.replace(/</g, '&lt;') + '</option>'; }).join('');
+  var opts = '<option value="">Select</option>' + CONFIGS.map(function (c) { return '<option>' + c.replace(/</g, '&lt;') + '</option>'; }).join('');
   var dlg = document.createElement('dialog');
   dlg.id = 'autoEnq';
   dlg.setAttribute('aria-label', 'Enquiry form');
@@ -77,7 +75,7 @@
     '<p class="ae-sub">' + PROJECT.replace(/</g, '&lt;') + ': enter your details and we will send the price sheet and floor plans.</p>' +
     '<label>Your name<input type="text" name="name" autocomplete="name" placeholder="Full name"></label>' +
     '<label>Mobile number<input type="tel" name="phone" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></label>' +
-    (CONFIGS.length ? '<label>Interested in<select name="config">' + opts + '</select></label>' : '') +
+    (CONFIGS.length ? '<label>' + LABEL.replace(/</g, '&lt;') + '<select name="config">' + opts + '</select></label>' : '') +
     '<input class="ae-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<button class="ae-btn" type="submit">Get Price Sheet</button>' +
     '<p class="ae-consent">By submitting, you agree to be contacted by our team by call, SMS or WhatsApp about this project.</p>' +
@@ -121,7 +119,6 @@
           if (!res.ok) throw new Error('bad status ' + res.status);
           ev('conversion', { send_to: CONVERSION });
           ev('generate_lead', { project: PROJECT, lead_source: 'Popup - ' + PROJECT, config: payload.config || 'unspecified' });
-          try { localStorage.setItem('lp_lead_sent', String(Date.now())); } catch (err) {}
           form.reset(); btn.textContent = 'Submitted';
           show('Thank you, ' + name.replace(/[<>&"]/g, '') + '. Our team will call you shortly. Want details now? <a href="' + WA + '" target="_blank" rel="noopener">Chat on WhatsApp</a>.', false);
           setTimeout(close, 4500);
@@ -142,11 +139,10 @@
   function open(reason) {
     if (done) return;
     if ((built && dlg.open) || document.hidden || typing()) {   /* do not interrupt; try again shortly */
-      if (++tries <= 6) setTimeout(function () { open(reason); }, 4000);
+      if (++tries <= 4) setTimeout(function () { open(reason); }, 1500);
       return;
     }
     done = true;
-    try { sessionStorage.setItem('lp_popup_shown', '1'); } catch (e) {}
     if (!built) { build(); built = true; }
     dlg.setAttribute('data-trigger', reason);
     ev('popup_shown', { project: PROJECT, trigger: reason });
@@ -154,5 +150,5 @@
   }
 
   function arm() { setTimeout(function () { open('timer'); }, DELAY); }
-  if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm);
+  arm();   /* the script is deferred, so this runs as soon as the page is parsed */
 })();

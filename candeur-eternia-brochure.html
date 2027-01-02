@@ -191,6 +191,7 @@ function sendWA(nameId, phoneId, docType) {
   var phone = document.getElementById(phoneId).value.trim();
   if (!phone) { alert('Please enter your mobile number.'); return; }
   var msg = 'Hi' + (name ? ', I am ' + name : '') + '. Please send me the Candeur Eternia ' + docType + (phone ? '. My mobile: ' + phone : '') + '.';
+  if (window.nihSaveLead) window.nihSaveLead({ name: name, phone: phone, project: 'Candeur Eternia', interest: docType, source: 'Brochure request', conversion: true });
   window.open('https://wa.me/919391954743?text=' + encodeURIComponent(msg), '_blank', 'noopener');
 }
 </script>

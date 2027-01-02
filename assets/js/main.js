@@ -1,3 +1,5 @@
+/* Lead saver: loads the shared /assets/js/lead-save.js (saves a lead to Formspree before WhatsApp opens) */
+(function () { if (window.nihSaveLead) return; var s = document.createElement('script'); s.src = '/assets/js/lead-save.js'; s.async = true; document.head.appendChild(s); })();
 /* ═══════════════════════════════════════
    NestIn Hyderabad – Main JavaScript
 ═══════════════════════════════════════ */
@@ -41,7 +43,7 @@
   var popupShown = false;
 
   function showPopup() {
-    if (exitPopup && !popupShown && !sessionStorage.getItem('nih_popup_closed')) {
+    if (exitPopup && !popupShown) {
       exitPopup.classList.add('active');
       popupShown = true;
       document.body.style.overflow = 'hidden';
@@ -52,7 +54,6 @@
     if (exitPopup) {
       exitPopup.classList.remove('active');
       document.body.style.overflow = '';
-      sessionStorage.setItem('nih_popup_closed', '1');
     }
   }
 
@@ -61,10 +62,10 @@
     if (e.clientY < 10) showPopup();
   });
 
-  // Mobile: show after 45 seconds
+  // Show the popup 10 seconds after the page loads, on every visit
   setTimeout(function () {
     showPopup();
-  }, 45000);
+  }, 10000);
 
   if (popupClose) popupClose.addEventListener('click', closePopup);
   if (popupOverlay) popupOverlay.addEventListener('click', closePopup);
@@ -86,6 +87,11 @@
       var phone = data.get('phone') || '';
       var project = data.get('project') || '';
       var budget = data.get('budget') || '';
+
+      var digits = String(phone).replace(/\D/g, '');
+      if (digits.length < 10) { alert('Please enter a valid 10-digit mobile number.'); return; }
+      var leadSources = { popupForm: 'Popup', siteVisitForm: 'Site visit form', contactForm: 'Contact form' };
+      if (window.nihSaveLead) window.nihSaveLead({ name: name, phone: phone, project: project, budget: budget, source: (leadSources[formId] || formId) + ' (WhatsApp form)', conversion: true });
 
       // Build WhatsApp message
       var msg = 'Hi, I am ' + name + '.\n';
