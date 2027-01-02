@@ -113,10 +113,10 @@
   });
 
   /* Automatic enquiry popup.
-     Opens once per visit after a short delay, at 50% scroll, or when a desktop visitor moves to leave.
+     Opens once per visit, 15 seconds after the page loads.
      Skipped when: the visitor already sent an enquiry (7 days), it was already shown this visit,
      the URL has ?popup=0, or the page sets data-popup="off".
-     Optional: data-popup-delay="12000" (milliseconds) on <body>. */
+     Optional: data-popup-delay="15000" (milliseconds) on <body>. */
   (function () {
     if (!dlg || body.getAttribute('data-popup') === 'off' || qs.get('popup') === '0') return;
     try {
@@ -126,7 +126,7 @@
     } catch (e) { /* storage blocked: still show once per page load */ }
 
     var done = false, tries = 0;
-    var delay = parseInt(body.getAttribute('data-popup-delay') || '12000', 10);
+    var delay = parseInt(body.getAttribute('data-popup-delay') || '15000', 10);
 
     function typing() {
       var a = document.activeElement;
@@ -148,17 +148,6 @@
     }
 
     setTimeout(function () { open('timer'); }, delay);
-    window.addEventListener('scroll', function onScroll() {
-      var h = document.documentElement;
-      if (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight) >= 0.5) { window.removeEventListener('scroll', onScroll); open('scroll'); }
-    }, { passive: true });
-    if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      setTimeout(function () {
-        document.addEventListener('mouseout', function onOut(e) {
-          if (!e.relatedTarget && e.clientY <= 0) { document.removeEventListener('mouseout', onOut); open('exit'); }
-        });
-      }, 5000);
-    }
   })();
   /* Call / WhatsApp click tracking */
   document.addEventListener('click', function (e) {
